@@ -61,7 +61,7 @@ def main():
     print(footer)
     if a.out:
         os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-        with open(a.out, "w") as f:
+        with open(a.out, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n" + footer + "\n")
 
 

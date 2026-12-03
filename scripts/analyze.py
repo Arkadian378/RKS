@@ -39,7 +39,7 @@ def bootstrap_ci(x, stat=iqm, reps=2000, alpha=0.05, seed=0):
 
 
 def steps_to(progress_csv, thr):
-    with open(progress_csv) as f:
+    with open(progress_csv, encoding="utf-8") as f:
         for r in csv.DictReader(f):
             v = r.get("eval_success", "")
             if v not in ("", None) and float(v) >= thr:
@@ -60,7 +60,7 @@ def main():
             continue
         vals = {k: [] for k in ("success", "peak_force", "steps", "xi_rot", "xi_mm")}
         for fj in runs:
-            d = json.load(open(fj))
+            d = json.load(open(fj, encoding="utf-8"))
             vals["success"].append(d.get("success", 0.0))
             vals["peak_force"].append(d.get("peak_force", float("nan")))
             vals["steps"].append(steps_to(os.path.join(os.path.dirname(fj), "progress.csv"), a.threshold))
@@ -97,9 +97,9 @@ def main():
     txt = "\n".join(lines)
     print(txt)
     if a.out:
-        with open(a.out, "w") as f:
+        with open(a.out, "w", encoding="utf-8") as f:
             f.write(txt + "\n")
-        with open(os.path.splitext(a.out)[0] + ".csv", "w", newline="") as f:
+        with open(os.path.splitext(a.out)[0] + ".csv", "w", newline="", encoding="utf-8") as f:
             keys = sorted({k for r in rows for k in r}, key=lambda k: (k != "config", k))
             w = csv.DictWriter(f, fieldnames=keys)
             w.writeheader()

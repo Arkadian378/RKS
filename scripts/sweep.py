@@ -95,19 +95,20 @@ def main():
             out = os.path.join(a.root, a.plan, name, f"s{seed}")
             if os.path.exists(os.path.join(out, "final_eval.json")):
                 continue
-            cmd = (f"{shlex.quote(sys.executable)} {shlex.quote(os.path.join(HERE, 'train.py'))} {args} "
-                   f"--seed {seed} --steps {a.steps} --envs {a.envs} --threads {threads} --out {out} {a.extra}")
+            cmd = [sys.executable, os.path.join(HERE, "train.py"), *args.split(), "--seed", str(seed),
+                   "--steps", str(a.steps), "--envs", str(a.envs), "--threads", str(threads), "--out", out,
+                   *a.extra.split()]
             cmds.append((out, cmd))
     if a.dry_run:
-        print("\n".join(c for _, c in cmds))
+        print("\n".join(subprocess.list2cmdline(c) if os.name == "nt" else shlex.join(c) for _, c in cmds))
         return
     print(f"{len(cmds)} runs, {a.jobs} in parallel, {threads} threads each", flush=True)
 
     def run(item):
         out, cmd = item
         os.makedirs(out, exist_ok=True)
-        with open(os.path.join(out, "stdout.log"), "w") as f:
-            r = subprocess.run(cmd, shell=True, stdout=f, stderr=subprocess.STDOUT)
+        with open(os.path.join(out, "stdout.log"), "w", encoding="utf-8") as f:
+            r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT)
         print(f"[{'ok' if r.returncode == 0 else 'FAIL'}] {out}", flush=True)
 
     with ThreadPoolExecutor(a.jobs) as ex:

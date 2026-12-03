@@ -119,10 +119,10 @@ def train(env_cfg: EnvConfig, pol_cfg: PolicyConfig, tcfg: TrainConfig) -> dict:
     opt = torch.optim.Adam([{"params": policy.other_parameters(), "lr": tcfg.lr},
                             {"params": policy.comm_parameters(), "lr": tcfg.lr_comm}], eps=1e-5)
     os.makedirs(tcfg.out_dir, exist_ok=True)
-    with open(os.path.join(tcfg.out_dir, "config.json"), "w") as f:
+    with open(os.path.join(tcfg.out_dir, "config.json"), "w", encoding="utf-8") as f:
         json.dump(dict(env=asdict(env_cfg), policy=asdict(pol_cfg), train=asdict(tcfg)), f, indent=2)
     log_path = os.path.join(tcfg.out_dir, "progress.csv")
-    writer, logf = None, open(log_path, "w", newline="")
+    writer, logf = None, open(log_path, "w", newline="", encoding="utf-8")
     n_iters = max(1, tcfg.total_steps // (B * T))
     steps, t0 = 0, time.time()
     last_eval = {}
@@ -234,7 +234,7 @@ def train(env_cfg: EnvConfig, pol_cfg: PolicyConfig, tcfg: TrainConfig) -> dict:
             print(msg, flush=True)
     logf.close()
     final = evaluate(policy, env_cfg, tcfg, n_steps=4 * env_cfg.horizon)
-    with open(os.path.join(tcfg.out_dir, "final_eval.json"), "w") as f:
+    with open(os.path.join(tcfg.out_dir, "final_eval.json"), "w", encoding="utf-8") as f:
         json.dump(final, f, indent=2)
     torch.save(policy.state_dict(), os.path.join(tcfg.out_dir, "policy.pt"))
     return final
